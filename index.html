@@ -5,91 +5,229 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>X Anchor Scroll</title>
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓</text></svg>">
 <style>
   :root{color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;background:#000;color:#e7e9ea;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:24px 16px 64px}
-  main{width:100%;max-width:560px}
-  h1{font-size:28px;margin:12px 0 4px}
-  p.sub{color:#71767b;margin:0 0 24px}
-  form{display:flex;gap:8px;flex-wrap:wrap}
-  input[type=text]{flex:1 1 260px;min-width:0;padding:14px 16px;border-radius:12px;border:1px solid #2f3336;background:#16181c;color:#fff;font-size:16px}
-  input[type=text]:focus{outline:2px solid #1d9bf0;border-color:transparent}
-  button.go{padding:14px 22px;border:0;border-radius:12px;background:#1d9bf0;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
-  button.go:hover{background:#1a8cd8}
-  #msg{min-height:1.5em;margin:10px 2px;color:#f4212e;font-size:14px}
+  body{margin:0;background:#000;color:#e7e9ea;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);border-bottom:1px solid #2f3336}
+  header .brand{font-weight:800;font-size:18px;white-space:nowrap}
+  .donate{display:inline-block;padding:10px 16px;border-radius:999px;background:#f91880;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap;font-size:16px}
+  .donate:hover{background:#dc146f}
+  main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+  .screen{display:none}
+  .screen.on{display:block}
+  h1{font-size:30px;line-height:1.2;margin:10px 0 6px;text-align:center}
+  .sub{color:#8b98a5;text-align:center;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 10px;border-radius:18px;border:2px solid #2f3336;background:#16181c;color:#fff;font-size:19px;font-weight:700;cursor:pointer;min-height:120px;font-family:inherit}
+  .b svg,.b .emo{width:52px;height:52px;font-size:44px;line-height:52px}
+  .b.edge{grid-column:1 / -1;flex-direction:row;min-height:96px;font-size:24px;gap:16px}
+  .b:hover{border-color:#1d9bf0}
+  .b.mine{border-color:#00ba7c;box-shadow:0 0 0 3px rgba(0,186,124,.35)}
+  .b .tag{font-size:13px;font-weight:700;color:#00ba7c}
+  .b.small{min-height:90px;font-size:16px;color:#c4cdd5}
+  .or{color:#8b98a5;text-align:center;margin:18px 0 10px;font-size:15px}
+  .warn{margin-top:16px;padding:16px;border-radius:16px;border:1px solid #ffd400;background:#1a1700;font-size:18px;text-align:center}
+  ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  ol.steps li{counter-increment:s;display:flex;gap:14px;padding:16px;margin:0 0 12px;border:1px solid #2f3336;border-radius:18px;background:#0b0c0e}
+  ol.steps li::before{content:counter(s);flex:0 0 40px;height:40px;border-radius:50%;background:#1d9bf0;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+  ol.steps li.done::before{content:"✓";background:#00ba7c}
+  .step{flex:1;min-width:0}
+  .step p{margin:6px 0;font-size:21px;font-weight:700;line-height:1.3}
+  .step .tip{font-size:16px;font-weight:400;color:#c4cdd5}
+  .big{display:inline-block;margin:8px 0 2px;padding:14px 22px;border-radius:14px;background:#1d9bf0;color:#fff;font-weight:800;font-size:20px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+  .big:hover{background:#1a8cd8}
+  .big.green{background:#00ba7c}
+  .big.green:hover{background:#00a36d}
+  .copyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .addr{font:700 20px ui-monospace,Consolas,monospace;background:#16181c;border:1px solid #2f3336;padding:8px 12px;border-radius:10px;user-select:all}
+  .copy{padding:9px 14px;border-radius:10px;border:1px solid #536471;background:#16181c;color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+  .back{background:none;border:0;color:#1d9bf0;font-size:16px;cursor:pointer;padding:0;margin:0 0 10px;font-family:inherit}
+  .sh{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 16px;font-size:17px}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1 1 260px;min-width:0;padding:18px 16px;border-radius:14px;border:2px solid #2f3336;background:#16181c;color:#fff;font-size:18px}
+  input[type=text]:focus{outline:none;border-color:#1d9bf0}
+  button.go{flex:0 0 auto;padding:18px 26px;border:0;border-radius:14px;background:#1d9bf0;color:#fff;font-weight:800;font-size:20px;cursor:pointer;font-family:inherit}
+  #msg{min-height:1.5em;margin:10px 2px;color:#f4212e;font-size:16px}
   #msg.ok{color:#00ba7c}
-  section{margin-top:28px;padding:18px;border:1px solid #2f3336;border-radius:16px;background:#0b0c0e}
-  h2{font-size:17px;margin:0 0 8px}
-  ol{padding-left:20px;margin:8px 0}
-  li{margin:4px 0}
+  .anchor{margin-top:18px;padding:16px 18px;border-radius:18px;border:1px solid #1d9bf0;background:#071a2b;font-size:18px}
+  .anchor b{display:block;font-size:20px;margin-bottom:4px}
+  details{margin-top:22px;border:1px solid #2f3336;border-radius:16px;padding:12px 16px}
+  summary{cursor:pointer;font-weight:700}
+  details ol{padding-left:20px}
   a{color:#1d9bf0}
-  a.btn{display:inline-block;padding:10px 16px;border-radius:999px;background:#eff3f4;color:#0f1419;font-weight:700;text-decoration:none;margin:4px 8px 4px 0}
-  a.bm{background:#1d9bf0;color:#fff;cursor:grab}
-  code{background:#16181c;padding:1px 6px;border-radius:6px;font-size:14px}
-  small,.note{color:#71767b;font-size:13px}
+  a.bm{display:inline-block;padding:10px 16px;border-radius:999px;background:#1d9bf0;color:#fff;font-weight:700;text-decoration:none;cursor:grab}
+  footer{border-top:1px solid #2f3336;text-align:center;padding:24px 16px 32px;color:#8b98a5}
+  footer .donate{font-size:18px;padding:12px 22px}
+  footer p{margin:14px 0 0;font-size:14px}
+  .note{color:#8b98a5;font-size:14px}
+  @media (max-width:420px){h1{font-size:26px}.step p{font-size:19px}button.go{width:100%}}
 </style>
 </head>
 <body>
+<header>
+  <span class="brand">⚓ X Anchor Scroll</span>
+  <a class="donate" href="https://streamelements.com/calebgcameron/tip" target="_blank" rel="noopener">❤️ Donate to Caleb</a>
+</header>
 <main>
-  <h1>▶ X Anchor Scroll</h1>
-  <p class="sub">Paste an X video post link. It opens X's own vertical, TikTok-style video feed starting from that video, with X's related videos after it.</p>
 
+<!-- 1. pick browser -->
+<section class="screen" id="s-pick">
+  <h1>Which browser are you using?</h1>
+  <p class="sub" id="detected"></p>
+  <div class="grid">
+    <button class="b edge" data-b="edge"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c59a4"/><stop offset="1" stop-color="#114a8b"/></linearGradient><linearGradient id="eg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ad3c0"/><stop offset=".5" stop-color="#27b3a2"/><stop offset="1" stop-color="#17857a"/></linearGradient></defs><path fill="url(#eg)" d="M52 44c-5 4-12 6-18 4-8-2-11-9-8-15 1-3 4-5 7-5-4-1-9 1-12 5-3 4-3 10-1 14C14 42 10 35 11 27 12 16 22 7 34 7c7 0 13 3 17 8-4-2-9-3-13-2-7 2-12 8-12 15 0 1 2 0 3-1 4-4 10-5 15-3 8 3 12 11 8 20z"/><path fill="url(#eg2)" d="M20 47c3 6 9 10 17 10 7 0 13-3 17-7-3 2-8 3-13 2-7-1-12-6-13-12 4 5 11 7 17 5 4-1 7-4 8-7-6 3-13 2-16-2-2-3-1-7 2-8-5 0-9 3-11 7-2 4-2 8 0 12-3-1-6-3-8 0z"/></svg><span>Microsoft Edge</span></button>
+    <button class="b" data-b="chrome"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fff"/><path fill="#ea4335" d="M32 4a28 28 0 0 1 24.25 14H32a14 14 0 0 0-12.1 7L7.75 18A28 28 0 0 1 32 4z"/><path fill="#fbbc05" d="M56.25 18A28 28 0 0 1 32 60l12.15-21A14 14 0 0 0 46 32a14 14 0 0 0-2-7z"/><path fill="#34a853" d="M32 60A28 28 0 0 1 7.75 18L19.9 39a14 14 0 0 0 24.25 0z" transform="rotate(0)"/><path fill="#34a853" d="M32 60A28 28 0 0 1 7.75 18L19.9 39 32 60z"/><circle cx="32" cy="32" r="12" fill="#fff"/><circle cx="32" cy="32" r="9.5" fill="#4285f4"/></svg><span>Chrome</span></button>
+    <button class="b" data-b="brave"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fb542b" d="M32 3l8 5 7-1 2 6 6 3-1 7 4 5-4 6 1 7-6 3-2 6-7-1-8 5-8-5-7 1-2-6-6-3 1-7-4-6 4-5-1-7 6-3 2-6 7 1z"/><path fill="#fff" d="M32 14l5 3 4 8-4 3 5 5-3 12-7 5-7-5-3-12 5-5-4-3 4-8z"/></svg><span>Brave</span></button>
+    <button class="b" data-b="opera"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff1b2d" d="M32 4C17 4 6 16 6 32s11 28 26 28 26-12 26-28S47 4 32 4zm0 46c-6 0-10-8-10-18s4-18 10-18 10 8 10 18-4 18-10 18z" fill-rule="evenodd"/></svg><span>Opera</span></button>
+  </div>
+  <p class="or">Using something else?</p>
+  <div class="grid">
+    <button class="b small" data-b="other"><span class="emo">📱</span><span>Firefox, Safari or a phone</span></button>
+    <button class="b small" data-b="skip"><span class="emo">✅</span><span>I already set it up</span></button>
+  </div>
+  <div class="warn" id="unsupported" hidden>😕 Not supported yet. Please use <b>Microsoft Edge</b> or <b>Chrome</b> on a computer.</div>
+</section>
+
+<!-- 2. setup steps -->
+<section class="screen" id="s-setup">
+  <button class="back" id="change1">← Change browser</button>
+  <h1 id="setupTitle">Set up</h1>
+  <p class="sub">Follow the numbers. One little thing each.</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<!-- 3. paste -->
+<section class="screen" id="s-paste">
+  <h1>Paste your anchor video ⚓</h1>
+  <p class="sub">Copy the link of a video on X, paste it here, and press Scroll.</p>
+  <div class="sh"><span id="using"></span><a href="#" id="help">Setup help</a> · <a href="#" id="change2">change browser</a></div>
   <form id="f">
-    <input id="u" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://x.com/you/status/123…  (or just the post ID)" autofocus>
-    <button class="go" type="submit">Scroll ▶</button>
+    <input id="u" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your anchor video link here" aria-label="Paste your anchor video link">
+    <button class="go" type="submit">⚓ Scroll ▶</button>
   </form>
   <div id="msg" role="status"></div>
+  <div class="anchor">
+    <b>⚓ Your anchor video sets the algorithm.</b>
+    The video you paste decides what X shows you next, so pick a video like the ones you want more of. Want a different vibe? Paste a different anchor.
+  </div>
 
-  <section>
-    <h2>One-time setup (Brave / Chrome / Edge on desktop)</h2>
-    <p>X hides this feed on desktop, so a tiny extension switches it on. It only runs on x.com, and you must be logged in to X.</p>
-    <a class="btn" href="x-anchor-scroll-extension.zip" download>⬇ Download extension ZIP</a>
+  <details>
+    <summary>No install? Try this</summary>
+    <p>Drag this button to your bookmarks bar: <a class="bm" id="bm" href="#">▶ X Scroll</a></p>
     <ol>
-      <li>Unzip it anywhere (it's about 9&nbsp;KB), open <code>brave://extensions</code> and turn on <b>Developer mode</b>.</li>
-      <li>Click <b>Load unpacked</b> and pick the unzipped <code>x-anchor-scroll</code> folder.</li>
-      <li>Paste a post link above and press <b>Scroll</b>. x.com opens and jumps into the feed by itself.</li>
-      <li>Move with the mouse wheel, ↑/↓, or the ▲▼ buttons. Space or a click pauses.</li>
+      <li>Paste your anchor video above and press <b>Scroll</b>. X opens on that video.</li>
+      <li>Click the <b>▶ X Scroll</b> bookmark. It starts scrolling from your anchor.</li>
     </ol>
-    <p class="note">Keep the unzipped folder: Brave loads the extension from it. You can also use the blue <b>▶ Scroll from here</b> button the extension adds on any x.com page to start from the video on screen.</p>
-  </section>
+    <p class="note">Experimental. The installed extension is the reliable way.</p>
+  </details>
+  <p class="note" style="margin-top:22px">X keeps its vertical video feed switched off on the computer, and this turns it on from your anchor video. It uses the same trick as <a href="https://github.com/maiki74/x-scroll-mode">X Scroll Mode</a> by maiki74 (MIT). You need to be logged in to X. <a href="https://github.com/SubLebOw/x-anchor-scroll">Source</a>.</p>
+</section>
 
-  <section>
-    <h2>No extension? Use the bookmarklet</h2>
-    <p>Drag this to your bookmarks bar: <a class="bm btn" id="bm" href="#">▶ X Scroll</a></p>
-    <ol>
-      <li>Paste a link above and press <b>Scroll</b> (x.com opens on the post).</li>
-      <li>Click the <b>▶ X Scroll</b> bookmark. It starts the feed from that video.</li>
-    </ol>
-    <p class="note">It also works on any x.com page: click it on a post, or with a video in the middle of the screen.</p>
-  </section>
-
-  <section>
-    <h2>How it works</h2>
-    <p class="note">X's website already contains the vertical video feed (<code>/user/status/ID/mediaViewer</code>) but keeps it switched off on desktop. This opens it from your chosen post using the same trick as <a href="https://github.com/maiki74/x-scroll-mode">X Scroll Mode</a> by maiki74 (MIT). The videos that follow are chosen by X itself. This page never sees your X account and sends nothing anywhere. If X changes its site, it may stop working. <a href="https://github.com/SubLebOw/x-anchor-scroll">Source</a>.</p>
-  </section>
 </main>
+<footer>
+  <a class="donate" href="https://streamelements.com/calebgcameron/tip" target="_blank" rel="noopener">❤️ Donate to Caleb</a>
+  <p>Made by <a href="https://x.com/calebcameron_" target="_blank" rel="noopener">Caleb</a> · <a href="https://github.com/SubLebOw/x-anchor-scroll">Source</a></p>
+</footer>
+
 <script src="parse.js"></script>
 <script>
-  var u = document.getElementById('u'), msg = document.getElementById('msg');
-  var saved = ''; try { saved = localStorage.getItem('xas_last') || ''; } catch (e) {}
+(function () {
+  var ZIP = 'x-anchor-scroll-extension.zip';
+  var B = {
+    edge:   { name: 'Microsoft Edge', addr: 'edge://extensions' },
+    chrome: { name: 'Chrome', addr: 'chrome://extensions' },
+    brave:  { name: 'Brave', addr: 'brave://extensions' },
+    opera:  { name: 'Opera', addr: 'opera://extensions' }
+  };
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  function $(id) { return document.getElementById(id); }
+  function show(name) {
+    ['pick', 'setup', 'paste'].forEach(function (n) { $('s-' + n).classList.toggle('on', n === name); });
+    window.scrollTo(0, 0);
+  }
+  function detect() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) return 'other';
+    if (/Edg\//.test(ua)) return 'edge';
+    if (navigator.brave && typeof navigator.brave.isBrave === 'function') return 'brave';
+    if (/OPR\//.test(ua)) return 'opera';
+    if (/Firefox\//.test(ua)) return 'other';
+    if (/Chrome\//.test(ua)) return 'chrome';
+    if (/Safari\//.test(ua)) return 'other';
+    return null;
+  }
+  function steps(b) {
+    var n = B[b], devWhere = b === 'edge' ? ' Look on the <b>left side</b> of the page.' : b === 'opera' ? ' Look at the <b>top right</b> (it may say “Developer mode”).' : ' Look at the <b>top right</b> of the page.';
+    var popup = b === 'edge'
+      ? 'If a pop-up says “turn off developer mode extensions”, just <b>close the pop-up (X)</b>. Don’t switch anything off.'
+      : 'If a pop-up about developer mode extensions appears, just <b>close it</b>. Don’t switch anything off.';
+    var list = [
+      '<p>Click the big button to download.</p><a class="big" href="' + ZIP + '" download>⬇ Download</a>',
+      '<p>Unzip the download.</p><div class="tip">Find <b>x-anchor-scroll-extension.zip</b> in your Downloads. Right-click it and pick <b>Extract All…</b>, then click <b>Extract</b>. You get a folder called <b>x-anchor-scroll</b>.</div>',
+      '<p>Open a new tab. Copy this, paste it in the address bar, and press Enter:</p><div class="copyrow"><span class="addr">' + n.addr + '</span><button class="copy" data-copy="' + n.addr + '">📋 Copy</button></div>',
+      '<p>Turn on <b>Developer mode</b>.</p><div class="tip">' + devWhere.trim() + ' ' + popup + '</div>',
+      '<p>Click <b>Load unpacked</b>.</p>',
+      '<p>Pick the folder called <b>x-anchor-scroll</b>.</p><div class="tip">It is the folder that has <b>manifest.json</b> inside it. Then click <b>Select Folder</b>. Keep this folder, don’t delete it.</div>',
+      '<p>Done! Now paste a video link.</p><button class="big green" id="toPaste">Go to paste screen ▶</button>'
+    ];
+    $('steps').innerHTML = list.map(function (s, i) { return '<li' + (i === 6 ? ' class="done"' : '') + '><div class="step">' + s + '</div></li>'; }).join('');
+    $('setupTitle').textContent = 'Set up ' + n.name;
+    $('toPaste').onclick = function () { ls.set('xas_setup', '1'); goPaste(); };
+  }
+  function goPaste() {
+    var b = ls.get('xas_browser');
+    $('using').textContent = B[b] ? 'Browser: ' + B[b].name : '';
+    $('help').hidden = !B[b];
+    show('paste');
+    setTimeout(function () { $('u').focus(); }, 50);
+  }
+  function pick(b) {
+    if (b === 'other') { $('unsupported').hidden = false; return; }
+    if (b === 'skip') { ls.set('xas_setup', '1'); goPaste(); return; }
+    ls.set('xas_browser', b);
+    steps(b); show('setup');
+  }
+  document.querySelectorAll('.b').forEach(function (el) { el.onclick = function () { pick(el.dataset.b); }; });
+  function changeBrowser() { $('unsupported').hidden = true; show('pick'); }
+  $('change1').onclick = changeBrowser; $('change2').onclick = function (e) { e.preventDefault(); changeBrowser(); };
+  $('help').onclick = function (e) { e.preventDefault(); var b = ls.get('xas_browser'); if (B[b]) { steps(b); show('setup'); } else changeBrowser(); };
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-copy]');
+    if (!c) return;
+    var t = c.dataset.copy, ok = function () { c.textContent = '✅ Copied!'; setTimeout(function () { c.textContent = '📋 Copy'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+    function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (x) {} a.remove(); }
+  });
+
+  // paste screen
+  var u = $('u'), msg = $('msg');
   var q = new URLSearchParams(location.search).get('url') || '';
   u.value = q;
   function go(ev) {
     if (ev) ev.preventDefault();
     var r = XAS_parse(u.value);
-    if (!r) { msg.className = ''; msg.textContent = 'That doesn\u2019t look like an X post link. Copy it from the post\u2019s Share \u2192 Copy link.'; return; }
-    try { localStorage.setItem('xas_last', u.value); } catch (e) {}
-    msg.className = 'ok'; msg.textContent = 'Opening x.com\u2026';
-    var w = window.open(r.url, '_blank', 'noopener');
-    if (!w) location.href = r.url;
+    if (!r) { msg.className = ''; msg.textContent = 'That doesn’t look like an X post link. On the video, tap Share → Copy link.'; return; }
+    msg.className = 'ok'; msg.textContent = 'Opening X from your anchor…';
+    var a = document.createElement('a');
+    a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
   }
-  document.getElementById('f').addEventListener('submit', go);
-  if (q) go();
-  fetch('bookmarklet.txt').then(function (r) { return r.text(); }).then(function (t) {
-    document.getElementById('bm').href = t.trim();
-  });
-  document.getElementById('bm').addEventListener('click', function (e) { e.preventDefault(); alert('Drag this button to your bookmarks bar instead of clicking it.'); });
+  $('f').addEventListener('submit', go);
+
+  fetch('bookmarklet.txt').then(function (r) { return r.text(); }).then(function (t) { $('bm').href = t.trim(); });
+  $('bm').addEventListener('click', function (e) { e.preventDefault(); alert('Drag this button to your bookmarks bar instead of clicking it.'); });
+
+  // start screen
+  var d = detect(), saved = ls.get('xas_browser');
+  if (d && B[d]) { var el = document.querySelector('.b[data-b="' + d + '"]'); el.classList.add('mine'); el.insertAdjacentHTML('beforeend', '<span class="tag">Looks like your browser ✨</span>'); }
+  else if (d === 'other') $('detected').textContent = 'Looks like a phone, Firefox or Safari. Those aren’t supported yet.';
+  if (q) { show('paste'); go(); }
+  else if (ls.get('xas_setup') === '1' || B[saved]) goPaste();
+  else show('pick');
+})();
 </script>
 </body>
 </html>
