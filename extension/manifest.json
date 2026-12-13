@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "X Anchor Scroll",
+  "version": "1.0",
+  "description": "Opens X's vertical video feed on desktop, starting from the video you choose (button, or a link from the Anchor Scroll page).",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "core.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    }
+  ]
+}

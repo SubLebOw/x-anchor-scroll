@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X Anchor Scroll</title>
+<meta name="theme-color" content="#000000">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#e7e9ea;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:24px 16px 64px}
+  main{width:100%;max-width:560px}
+  h1{font-size:28px;margin:12px 0 4px}
+  p.sub{color:#71767b;margin:0 0 24px}
+  form{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text]{flex:1 1 260px;min-width:0;padding:14px 16px;border-radius:12px;border:1px solid #2f3336;background:#16181c;color:#fff;font-size:16px}
+  input[type=text]:focus{outline:2px solid #1d9bf0;border-color:transparent}
+  button.go{padding:14px 22px;border:0;border-radius:12px;background:#1d9bf0;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+  button.go:hover{background:#1a8cd8}
+  #msg{min-height:1.5em;margin:10px 2px;color:#f4212e;font-size:14px}
+  #msg.ok{color:#00ba7c}
+  section{margin-top:28px;padding:18px;border:1px solid #2f3336;border-radius:16px;background:#0b0c0e}
+  h2{font-size:17px;margin:0 0 8px}
+  ol{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  a{color:#1d9bf0}
+  a.btn{display:inline-block;padding:10px 16px;border-radius:999px;background:#eff3f4;color:#0f1419;font-weight:700;text-decoration:none;margin:4px 8px 4px 0}
+  a.bm{background:#1d9bf0;color:#fff;cursor:grab}
+  code{background:#16181c;padding:1px 6px;border-radius:6px;font-size:14px}
+  small,.note{color:#71767b;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>▶ X Anchor Scroll</h1>
+  <p class="sub">Paste an X video post link. It opens X's own vertical, TikTok-style video feed starting from that video, with X's related videos after it.</p>
+
+  <form id="f">
+    <input id="u" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://x.com/you/status/123…  (or just the post ID)" autofocus>
+    <button class="go" type="submit">Scroll ▶</button>
+  </form>
+  <div id="msg" role="status"></div>
+
+  <section>
+    <h2>One-time setup (Brave / Chrome / Edge on desktop)</h2>
+    <p>X hides this feed on desktop, so a tiny extension switches it on. It only runs on x.com, and you must be logged in to X.</p>
+    <a class="btn" href="x-anchor-scroll-extension.zip" download>⬇ Download extension ZIP</a>
+    <ol>
+      <li>Unzip it anywhere (it's about 9&nbsp;KB), open <code>brave://extensions</code> and turn on <b>Developer mode</b>.</li>
+      <li>Click <b>Load unpacked</b> and pick the unzipped <code>x-anchor-scroll</code> folder.</li>
+      <li>Paste a post link above and press <b>Scroll</b>. x.com opens and jumps into the feed by itself.</li>
+      <li>Move with the mouse wheel, ↑/↓, or the ▲▼ buttons. Space or a click pauses.</li>
+    </ol>
+    <p class="note">Keep the unzipped folder: Brave loads the extension from it. You can also use the blue <b>▶ Scroll from here</b> button the extension adds on any x.com page to start from the video on screen.</p>
+  </section>
+
+  <section>
+    <h2>No extension? Use the bookmarklet</h2>
+    <p>Drag this to your bookmarks bar: <a class="bm btn" id="bm" href="#">▶ X Scroll</a></p>
+    <ol>
+      <li>Paste a link above and press <b>Scroll</b> (x.com opens on the post).</li>
+      <li>Click the <b>▶ X Scroll</b> bookmark. It starts the feed from that video.</li>
+    </ol>
+    <p class="note">It also works on any x.com page: click it on a post, or with a video in the middle of the screen.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="note">X's website already contains the vertical video feed (<code>/user/status/ID/mediaViewer</code>) but keeps it switched off on desktop. This opens it from your chosen post using the same trick as <a href="https://github.com/maiki74/x-scroll-mode">X Scroll Mode</a> by maiki74 (MIT). The videos that follow are chosen by X itself. This page never sees your X account and sends nothing anywhere. If X changes its site, it may stop working. <a href="https://github.com/SubLebOw/x-anchor-scroll">Source</a>.</p>
+  </section>
+</main>
+<script src="parse.js"></script>
+<script>
+  var u = document.getElementById('u'), msg = document.getElementById('msg');
+  var saved = ''; try { saved = localStorage.getItem('xas_last') || ''; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('url') || '';
+  u.value = q;
+  function go(ev) {
+    if (ev) ev.preventDefault();
+    var r = XAS_parse(u.value);
+    if (!r) { msg.className = ''; msg.textContent = 'That doesn\u2019t look like an X post link. Copy it from the post\u2019s Share \u2192 Copy link.'; return; }
+    try { localStorage.setItem('xas_last', u.value); } catch (e) {}
+    msg.className = 'ok'; msg.textContent = 'Opening x.com\u2026';
+    var w = window.open(r.url, '_blank', 'noopener');
+    if (!w) location.href = r.url;
+  }
+  document.getElementById('f').addEventListener('submit', go);
+  if (q) go();
+  fetch('bookmarklet.txt').then(function (r) { return r.text(); }).then(function (t) {
+    document.getElementById('bm').href = t.trim();
+  });
+  document.getElementById('bm').addEventListener('click', function (e) { e.preventDefault(); alert('Drag this button to your bookmarks bar instead of clicking it.'); });
+</script>
+</body>
+</html>
