@@ -117,9 +117,9 @@
     <summary>🔄 Stopped working? Update in 1 minute (v1.1)</summary>
     <p>X changed its site in December 2026 and broke the old version. If you already set this up, here's the whole fix:</p>
     <ol>
-      <li><a href="x-anchor-scroll-extension.zip" download><b>Download the new version</b></a> and unzip it (right-click → Extract All).</li>
+      <li><a href="https://github.com/SubLebOw/x-anchor-scroll/archive/refs/heads/main.zip"><b>Download the new version</b></a> and unzip it (right-click → Extract All).</li>
       <li>Open your extensions page — copy this into the address bar: <span class="addr" id="updAddr">edge://extensions</span> <button class="copy" data-copy="edge://extensions" id="updCopy">📋 Copy</button></li>
-      <li>On <b>X Anchor Scroll</b>, click <b>Reload</b>. (If Reload isn't there, click <b>Load unpacked</b> and pick the new <b>x-anchor-scroll</b> folder.)</li>
+      <li>Remove the old <b>X Anchor Scroll</b> (click <b>Remove</b>), then click <b>Load unpacked</b> and pick the <b>extension</b> folder inside the unzipped download. Keep that folder, don't delete it.</li>
       <li>Go back to X and hard-refresh (Ctrl+Shift+R). Paste an anchor above and hit Scroll. ⚓</li>
     </ol>
     <p class="note">Quick check without this page: on any X video post, click the blue <b>▶ Scroll from here</b> button. You should land in the vertical feed.</p>
@@ -146,7 +146,7 @@
 <script src="parse.js"></script>
 <script>
 (function () {
-  var ZIP = 'x-anchor-scroll-extension.zip';
+  var ZIP = 'https://github.com/SubLebOw/x-anchor-scroll/archive/refs/heads/main.zip';
   var B = {
     edge:   { name: 'Microsoft Edge', addr: 'edge://extensions' },
     chrome: { name: 'Chrome', addr: 'chrome://extensions' },
@@ -178,11 +178,11 @@
       : 'If a pop-up about developer mode extensions appears, just <b>close it</b>. Don’t switch anything off.';
     var list = [
       '<p>Click the big button to download.</p><a class="big" href="' + ZIP + '" download>⬇ Download</a>',
-      '<p>Unzip the download.</p><div class="tip">Find <b>x-anchor-scroll-extension.zip</b> in your Downloads. Right-click it and pick <b>Extract All…</b>, then click <b>Extract</b>. You get a folder called <b>x-anchor-scroll</b>.</div>',
+      '<p>Unzip the download.</p><div class="tip">Find <b>x-anchor-scroll-main.zip</b> in your Downloads. Right-click it and pick <b>Extract All…</b>, then click <b>Extract</b>.</div>',
       '<p>Open a new tab. Copy this, paste it in the address bar, and press Enter:</p><div class="copyrow"><span class="addr">' + n.addr + '</span><button class="copy" data-copy="' + n.addr + '">📋 Copy</button></div>',
       '<p>Turn on <b>Developer mode</b>.</p><div class="tip">' + devWhere.trim() + ' ' + popup + '</div>',
       '<p>Click <b>Load unpacked</b>.</p>',
-      '<p>Pick the folder called <b>x-anchor-scroll</b>.</p><div class="tip">It is the folder that has <b>manifest.json</b> inside it. Then click <b>Select Folder</b>. Keep this folder, don’t delete it.</div>',
+      '<p>Pick the folder called <b>extension</b>.</p><div class="tip">It is inside the unzipped folder, and has <b>manifest.json</b> inside it. Then click <b>Select Folder</b>. Keep this folder, don’t delete it.</div>',
       '<p>Done! Now paste a video link.</p><button class="big green" id="toPaste">Go to paste screen ▶</button>'
     ];
     $('steps').innerHTML = list.map(function (s, i) { return '<li' + (i === 6 ? ' class="done"' : '') + '><div class="step">' + s + '</div></li>'; }).join('');
