@@ -113,6 +113,18 @@
     The video you paste decides what X shows you next, so pick a video like the ones you want more of. Want a different vibe? Paste a different anchor.
   </div>
 
+  <details open>
+    <summary>🔄 Stopped working? Update in 1 minute (v1.1)</summary>
+    <p>X changed its site in December 2026 and broke the old version. If you already set this up, here's the whole fix:</p>
+    <ol>
+      <li><a href="x-anchor-scroll-extension.zip" download><b>Download the new version</b></a> and unzip it (right-click → Extract All).</li>
+      <li>Open your extensions page — copy this into the address bar: <span class="addr" id="updAddr">edge://extensions</span> <button class="copy" data-copy="edge://extensions" id="updCopy">📋 Copy</button></li>
+      <li>On <b>X Anchor Scroll</b>, click <b>Reload</b>. (If Reload isn't there, click <b>Load unpacked</b> and pick the new <b>x-anchor-scroll</b> folder.)</li>
+      <li>Go back to X and hard-refresh (Ctrl+Shift+R). Paste an anchor above and hit Scroll. ⚓</li>
+    </ol>
+    <p class="note">Quick check without this page: on any X video post, click the blue <b>▶ Scroll from here</b> button. You should land in the vertical feed.</p>
+  </details>
+
   <details>
     <summary>No install? Try this</summary>
     <p>Drag this button to your bookmarks bar: <a class="bm" id="bm" href="#">▶ X Scroll</a></p>
@@ -180,6 +192,7 @@
   function goPaste() {
     var b = ls.get('xas_browser');
     $('using').textContent = B[b] ? 'Browser: ' + B[b].name : '';
+    if (B[b]) { $('updAddr').textContent = B[b].addr; $('updCopy').dataset.copy = B[b].addr; }
     $('help').hidden = !B[b];
     show('paste');
     setTimeout(function () { $('u').focus(); }, 50);

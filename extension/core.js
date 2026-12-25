@@ -1,11 +1,17 @@
 // X Anchor Scroll core. Runs in the page's own JS world (needs X's internal state).
 // Used by the extension (auto-runs) and by the bookmarklet (index.html wraps this file).
 // Based on X Scroll Mode by maiki74 (MIT) https://github.com/maiki74/x-scroll-mode
+// v1.1: X's rebuilt Dec 2026 web client has no Redux store; open mediaViewer with ?source= instead.
 (function () {
   if (window.__xas) return window.__xas.fromPage();
   const FLAG = 'explore_relaunch_enable_immersive_web';
-  const launch = new URLSearchParams(location.search).get('xas'); // set by the web page: ?xas=<post id>
+  const launch = new URLSearchParams(location.search).get('xas'); // set by the web page: ?xas=
   const inViewer = () => /\/mediaViewer$/i.test(location.pathname);
+  // X rebuilt web (2026-12): no Redux; viewer works on desktop without feature switches.
+  const rebuiltClient = () =>
+    !!document.querySelector('script[src*="/x-web/"], [data-immersive-viewer]');
+  const feedSel =
+    '[data-testid="vss-scroll-view"], [data-immersive-viewer] .snap-y.overflow-y-auto';
 
   // X bounces the feed back to the normal post on wide screens: pretend to be a phone while the feed is open.
   const realWidth = Object.getOwnPropertyDescriptor(Screen.prototype, 'width').get;
@@ -15,6 +21,7 @@
   });
 
   function findStore() {
+    if (document.querySelector('[data-immersive-viewer]')) return null;
     const root = document.getElementById('react-root');
     const key = root && Object.keys(root).find((k) => k.startsWith('__reactContainer'));
     const stack = [key ? root[key] : root?._reactRootContainer?._internalRoot?.current];
@@ -34,16 +41,29 @@
     return u?.screen_name;
   }
 
+  function viewerPath(user, id, withSource) {
+    let q = 'currentTweet=' + id + '&currentTweetUser=' + user;
+    if (withSource) q += '&source=tweet'; // rebuilt: related/algorithmic feed (not profile/me)
+    return '/' + user + '/status/' + id + '/mediaViewer?' + q;
+  }
+
   function openFeed(user, id) {
     const state = findStore()?.getState();
-    if (!state) return false;
     user = user && user !== 'i' ? user : userFor(state, id) || 'i';
-    state.featureSwitch.defaultConfig[FLAG] = state.featureSwitch.user.config[FLAG] = { value: true };
-    // X only loads the "next videos" list when it must fetch the first post itself, so make it forget this one
-    delete state.entities?.tweets?.entities?.[id];
-    history.pushState({}, '', '/' + user + '/status/' + id + '/mediaViewer?currentTweet=' + id + '&currentTweetUser=' + user);
-    dispatchEvent(new Event('resize'));
-    dispatchEvent(new PopStateEvent('popstate'));
+
+    if (state) {
+      // Classic client: flip the hidden switch, clear cache, soft-navigate.
+      state.featureSwitch.defaultConfig[FLAG] = state.featureSwitch.user.config[FLAG] = { value: true };
+      delete state.entities?.tweets?.entities?.[id];
+      history.pushState({}, '', viewerPath(user, id, false));
+      dispatchEvent(new Event('resize'));
+      dispatchEvent(new PopStateEvent('popstate'));
+      return true;
+    }
+
+    // Rebuilt client (or store not ready): hard-navigate into the viewer.
+    // Viewer works without switches; ?source= picks the feed type.
+    location.assign(viewerPath(user, id, true));
     return true;
   }
 
@@ -54,7 +74,7 @@
     const mid = innerHeight / 2;
     const dist = (v) => { const r = v.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid); };
     const video = [...document.querySelectorAll('article [data-testid="videoPlayer"], article video')].sort((a, b) => dist(a) - dist(b))[0];
-    const m = [...(video?.closest('article').querySelectorAll('a[href*="/status/"]') ?? [])]
+    const m = [...(video?.closest('article')?.querySelectorAll('a[href*="/status/"]') ?? [])]
       .map((a) => a.getAttribute('href').match(/^\/(\w+)\/status\/(\d+)/)).find(Boolean);
     return m && { user: m[1], id: m[2] };
   }
@@ -73,32 +93,42 @@
     if (!openFeed(p.user, p.id)) toast('Anchor Scroll: X is still loading, try again');
   }
 
-  // opened from the web page (?xas=<id>): wait for X to load the post, then jump into the feed
+  // opened from the web page (?xas=): wait for X to load the post, then jump into the feed
   if (launch && /^\d+$/.test(launch) && !window.__xasNow) {
     const started = Date.now();
     const iv = setInterval(() => {
-      if (Date.now() - started > 30000) { clearInterval(iv); return toast('Anchor Scroll: could not start (is the post a video? are you logged in?)'); }
-      const state = findStore()?.getState?.();
-      if (!state?.entities?.tweets?.entities?.[launch]) return;
-      clearInterval(iv);
-      const m = location.pathname.match(/^\/(\w+)\/status\//);
-      setTimeout(() => { if (!openFeed(m && m[1], launch)) toast('Anchor Scroll: X is still loading, use the button'); }, 400);
+      if (Date.now() - started > 30000) {
+        clearInterval(iv);
+        return toast('Anchor Scroll: could not start (is the post a video? are you logged in?)');
+      }
+      // Rebuilt: no tweet cache in Redux — open once the path or rebuilt markers are there.
+      if (rebuiltClient() || document.getElementById('react-root')) {
+        const state = findStore()?.getState?.();
+        const readyClassic = state?.entities?.tweets?.entities?.[launch];
+        const readyRebuilt = rebuiltClient() || (Date.now() - started > 1200 && !state);
+        if (!readyClassic && !readyRebuilt) return;
+        clearInterval(iv);
+        const m = location.pathname.match(/^\/(\w+)\/status\//);
+        setTimeout(() => {
+          if (!openFeed(m && m[1], launch)) toast('Anchor Scroll: X is still loading, use the button');
+        }, 400);
+      }
     }, 300);
   }
 
-  // ---- extras (from X Scroll Mode): button, arrows, keys, volume ----
+  // ---- extras: button, arrows, keys, volume ----
   const btn = document.createElement('button');
   btn.textContent = '▶ Scroll from here';
   btn.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99999;padding:10px 16px;border:0;border-radius:999px;background:#1d9bf0;color:#fff;font:bold 14px sans-serif;cursor:pointer';
   btn.onclick = fromPage;
 
   const step = (dir) => {
-    const feed = document.querySelector('[data-testid="vss-scroll-view"]');
+    const feed = document.querySelector(feedSel);
     feed?.scrollBy({ top: dir * feed.clientHeight, behavior: 'smooth' });
   };
   const currentVideo = () => {
     const mid = innerHeight / 2;
-    return [...document.querySelectorAll('[data-testid="vss-scroll-view"] video')].find((v) => {
+    return [...document.querySelectorAll(feedSel + ' video')].find((v) => {
       const r = v.getBoundingClientRect();
       return r.top <= mid && r.bottom >= mid;
     });
@@ -113,7 +143,7 @@
   }, true);
   addEventListener('click', (e) => {
     if (!inViewer() || e.target.closest('button, a, input, [role="button"], [role="slider"], [role="link"]')) return;
-    if (e.target.closest('[data-testid="videoComponent"], [data-testid="videoPlayer"]')) togglePlay();
+    if (e.target.closest('[data-testid="videoComponent"], [data-testid="videoPlayer"], [data-immersive-viewer]')) togglePlay();
   });
 
   const arrows = document.createElement('div');
@@ -128,14 +158,14 @@
   }
   let volume = null;
   const applyVolume = (v) => {
-    if (volume === null || !v.closest('[data-testid="vss-scroll-view"]')) return;
-    if (v.volume !== volume) v.volume = volume; // only volume, never muted: X fights mute it didn't do
+    if (volume === null || !v.closest(feedSel)) return;
+    if (v.volume !== volume) v.volume = volume;
   };
   const slider = document.createElement('input');
   slider.type = 'range'; slider.min = 0.05; slider.max = 1; slider.step = 0.05; slider.value = 1;
   slider.title = 'Volume'; slider.setAttribute('aria-label', 'Volume');
   slider.style.cssText = 'display:block;height:110px;margin:12px auto 0;writing-mode:vertical-lr;direction:rtl;cursor:pointer';
-  slider.oninput = () => { volume = Number(slider.value); document.querySelectorAll('[data-testid="vss-scroll-view"] video').forEach(applyVolume); };
+  slider.oninput = () => { volume = Number(slider.value); document.querySelectorAll(feedSel + ' video').forEach(applyVolume); };
   arrows.append(slider);
   addEventListener('play', (e) => applyVolume(e.target), true);
 
@@ -144,6 +174,6 @@
   setInterval(() => { btn.hidden = inViewer(); arrows.hidden = !inViewer(); }, 500);
 
   window.__xas = { fromPage };
-  if (window.__xasNow) fromPage(); // bookmarklet: act right away
+  if (window.__xasNow) fromPage();
   return window.__xas;
 })();
